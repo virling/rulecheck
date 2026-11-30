@@ -19,27 +19,30 @@ npx @virling/rulecheck
 
 ## Example
 
+A real run in a checkout of [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli), which has a `GEMINI.md`. The global `~/.claude/CLAUDE.md` is read too:
+
 ```
-$ npx @virling/rulecheck
+~/projects/gemini-cli $ npx @virling/rulecheck
 Files
   ok    ~/.claude/CLAUDE.md: 1652 chars, ~413 tokens
-  ok    ~/projects/app/CLAUDE.md: 6210 chars, ~1553 tokens
-  fail  ~/projects/app/CLAUDE.md:3: import not found: @docs/testing.md
+  ok    ~/projects/gemini-cli/GEMINI.md: 4610 chars, ~1153 tokens
 
 Size
-  ok    2 files: 7862 chars, ~1966 tokens
+  ok    2 files: 6262 chars, ~1566 tokens
 
 Paths
-  warn  ~/projects/app/CLAUDE.md:18: not found: src/old/config.js
+  ok    9 paths checked
 
 Scripts
-  warn  ~/projects/app/CLAUDE.md:25: no "lint" script in package.json: npm run lint
+  ok    16 script references checked
 
 Duplicates
-  info  never commit or push unless i ask: ~/.claude/CLAUDE.md:4, ~/projects/app/CLAUDE.md:31
+  ok    no repeated rules
 
-3 ok, 2 warn, 1 fail
+6 ok, 0 warn, 0 fail
 ```
+
+A stale path shows as `warn  <file>:<line>: not found: <path>`, a missing script as `warn  <file>:<line>: no "<name>" script in package.json`, and a missing `@import` as a `fail`.
 
 Exit code is 1 when any check fails. Warnings do not fail.
 
