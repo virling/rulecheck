@@ -1,7 +1,7 @@
 {
   "name": "@virling/rulecheck",
   "version": "0.1.0",
-  "description": "Lint CLAUDE.md and other AI agent rule files for stale paths, duplicates and size",
+  "description": "Lint CLAUDE.md, AGENTS.md and other AI agent rule files for stale paths and scripts",
   "type": "module",
   "bin": {
     "rulecheck": "bin/rulecheck.js"
@@ -18,7 +18,12 @@
     "claude-md",
     "agents-md",
     "cursor-rules",
-    "lint"
+    "lint",
+    "claude",
+    "anthropic",
+    "copilot-instructions",
+    "ai-agents",
+    "cli"
   ],
   "repository": {
     "type": "git",
