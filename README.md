@@ -19,27 +19,34 @@ npx @virling/rulecheck
 
 ## Example
 
-A real run in a checkout of [google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli), which has a `GEMINI.md`. The global `~/.claude/CLAUDE.md` is read too:
+A real run in a checkout of [cline/cline](https://github.com/cline/cline) at commit `d92f939` (2026-11-28). Its `.github/copilot-instructions.md` names six files that no longer exist anywhere in the repo, so an agent following it looks for files that are gone. The global `~/.claude/CLAUDE.md` is read too:
 
 ```
-~/projects/gemini-cli $ npx @virling/rulecheck
+~/projects/cline $ npx @virling/rulecheck
 Files
   ok    ~/.claude/CLAUDE.md: 1652 chars, ~413 tokens
-  ok    ~/projects/gemini-cli/GEMINI.md: 4610 chars, ~1153 tokens
+  ok    ~/projects/cline/AGENTS.md: 5433 chars, ~1358 tokens
+  ok    ~/projects/cline/.github/copilot-instructions.md: 3776 chars, ~944 tokens
 
 Size
-  ok    2 files: 6262 chars, ~1566 tokens
+  ok    3 files: 10861 chars, ~2715 tokens
 
 Paths
-  ok    9 paths checked
+  warn  ~/projects/cline/AGENTS.md:21: not found: apps/vscode/bin/
+  warn  ~/projects/cline/.github/copilot-instructions.md:30: not found: src/shared/providers/providers.json
+  warn  ~/projects/cline/.github/copilot-instructions.md:37: not found: src/core/prompts/system-prompt/tools/init.ts
+  warn  ~/projects/cline/.github/copilot-instructions.md:39: not found: ToolExecutor.ts
+  warn  ~/projects/cline/.github/copilot-instructions.md:44: not found: template.ts
+  warn  ~/projects/cline/.github/copilot-instructions.md:50: not found: src/core/slash-commands/index.ts
+  warn  ~/projects/cline/.github/copilot-instructions.md:51: not found: src/core/prompts/commands.ts
 
 Scripts
-  ok    16 script references checked
+  info  no package.json at the project root, not checked
 
 Duplicates
   ok    no repeated rules
 
-6 ok, 0 warn, 0 fail
+5 ok, 7 warn, 0 fail
 ```
 
 A stale path shows as `warn  <file>:<line>: not found: <path>`, a missing script as `warn  <file>:<line>: no "<name>" script in any package.json`, and a missing `@import` as a `fail`.
