@@ -97,3 +97,9 @@ test("size warns per file and in total", () => {
   assert.match(find(r, "Size", "3 files").detail, /^80006 chars, ~20002 tokens, over 80000$/);
   assert.match(format(r), /\d+ ok, 2 warn, 0 fail$/);
 });
+
+test("a sentence repeated inside different bullets of one file is not a duplicate", () => {
+  const { cwd, p } = setup();
+  write(path.join(cwd, "CLAUDE.md"), "- Memory: `npm run test:memory` (Runs memory tests.\n  Excluded from preflight, run nightly.)\n- Perf: `npm run test:perf` (Runs CPU tests.\n  Excluded from preflight, run nightly.)");
+  assert.deepEqual(details(rulecheck(p), "Duplicates"), []);
+});

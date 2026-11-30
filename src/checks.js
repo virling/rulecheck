@@ -38,9 +38,25 @@ export function scriptRefs(code) {
 
 const normalize = (s) => s.toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?;:,]+$/, "");
 
+const ITEM = /^\s*(?:[-*+]|\d+[.)]|#+)\s/;
+
 function sentences(line) {
-  const body = line.replace(/^\s*(?:[-*+>]|\d+[.)]|#+)\s+/, "");
+  const body = line.replace(ITEM, "");
   return [...new Set(body.split(/(?<=[.!?])\s+/).map(normalize))].filter((s) => s.length >= MIN_DUPLICATE_CHARS);
+}
+
+// Joins Markdown lines wrapped inside one paragraph, list item or quote.
+function blocks(lines) {
+  const out = [];
+  for (const l of lines) {
+    const quote = /^\s*>/.test(l.text);
+    const text = l.text.replace(/^\s*>\s?/, "");
+    const cur = out.at(-1);
+    if (l.fenced || !text.trim()) out.push(null);
+    else if (cur && cur.quote === quote && !ITEM.test(text)) cur.text += ` ${text.trim()}`;
+    else out.push({ line: l.line, text, quote });
+  }
+  return out.filter(Boolean);
 }
 
 export function rulecheck(p) {
@@ -101,12 +117,15 @@ export function rulecheck(p) {
     else unique.push(f);
   }
   for (const f of unique) {
-    for (const l of f.lines.filter((l) => !l.fenced)) {
-      for (const s of sentences(l.text)) seen.set(s, [...(seen.get(s) || []), `${f.file}:${l.line}`]);
+    for (const b of blocks(f.lines)) {
+      const whole = normalize(b.text.replace(ITEM, ""));
+      for (const s of sentences(b.text)) seen.set(s, [...(seen.get(s) || []), { at: `${f.file}:${b.line}`, file: f.file, whole: s === whole }]);
     }
   }
   for (const [s, where] of seen) {
-    if (where.length > 1) add("Duplicates", "info", s.length > 60 ? `${s.slice(0, 57)}...` : s, where.join(", "));
+    const files = new Set(where.map((w) => w.file)).size;
+    if (where.length > 1 && (files > 1 || where.some((w) => w.whole)))
+      add("Duplicates", "info", s.length > 60 ? `${s.slice(0, 57)}...` : s, where.map((w) => w.at).join(", "));
   }
   if (!results.some((r) => r.section === "Duplicates")) add("Duplicates", "ok", "no repeated rules");
   return results;
