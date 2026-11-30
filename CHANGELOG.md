@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01
+
 ### Changed
 
 - Clearer npm description and search keywords.
@@ -19,5 +21,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Reports size and estimated tokens per file and in total, and warns over 40,000 characters per file or 80,000 in total.
 - `--json` output; exit code 1 when any check fails, 2 for unknown options.
 
-[Unreleased]: https://github.com/virling/rulecheck/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/virling/rulecheck/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/virling/rulecheck/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/virling/rulecheck/releases/tag/v0.1.0

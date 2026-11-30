@@ -1,6 +1,6 @@
 {
   "name": "@virling/rulecheck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lint CLAUDE.md, AGENTS.md and other AI agent rule files for stale paths and scripts",
   "type": "module",
   "bin": {
