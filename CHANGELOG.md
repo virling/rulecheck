@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-30
+
 ### Added
 
 - `rulecheck` reads the global `CLAUDE.md`, the project's `CLAUDE.md`, `CLAUDE.local.md`, `.claude/CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursor/rules/*.mdc` and `.cursorrules`, and files they import with `@path`. A missing import fails.
@@ -12,3 +14,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Reports the same rule repeated across files or within one file.
 - Reports size and estimated tokens per file and in total, and warns over 40,000 characters per file or 80,000 in total.
 - `--json` output; exit code 1 when any check fails, 2 for unknown options.
+
+[Unreleased]: https://github.com/virling/rulecheck/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/virling/rulecheck/releases/tag/v0.1.0
