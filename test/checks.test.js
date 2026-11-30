@@ -24,7 +24,7 @@ test("stale paths warn with file and line", () => {
 test("things that are not file paths are skipped", () => {
   const { cwd, p } = setup();
   write(path.join(cwd, "app", "x.js"), "");
-  const spans = ["https://x.dev/a.js", "src/*.js", "src/<name>.ts", "src/{a,b}.js", "$HOME/a.js", "npm run build", "@scope/pkg", "--out/dir", ".ts", "/plugin", "/webhooks/stripe", "owner/repo", "origin/main", "tmp/routes", "chs/.../x.js", "a.js b.js"];
+  const spans = ["https://x.dev/a.js", "src/*.js", "src/<name>.ts", "src/{a,b}.js", "$HOME/a.js", "npm run build", "@scope/pkg", "--out/dir", ".ts", "/plugin", "/webhooks/stripe", "owner/repo", "origin/main", "tmp/routes", "chs/.../x.js", "a.js b.js", "/usr/bin/code", "kebab-case.ts", "camelCase.test.ts"];
   write(path.join(cwd, "CLAUDE.md"), spans.map((s) => `\`${s}\``).join("\n") + "\n```\n`in/fence.js`\n```");
   const r = rulecheck(p);
   assert.deepEqual(details(r, "Paths"), []);
@@ -54,9 +54,9 @@ test("stale npm scripts warn only when package.json lacks them", () => {
   write(path.join(cwd, "CLAUDE.md"), "Run `npm run build` then `npm run lint`.\n```sh\npnpm dev\nnpm test\n```\n`npm start`");
   write(path.join(config, "CLAUDE.md"), "`npm run anything` in global rules is not checked");
   assert.deepEqual(details(rulecheck(p), "Scripts"), [
-    '~/proj/CLAUDE.md:1 no "lint" script in package.json: npm run lint',
-    '~/proj/CLAUDE.md:3 no "dev" script in package.json: pnpm dev',
-    '~/proj/CLAUDE.md:6 no "start" script in package.json: npm start',
+    '~/proj/CLAUDE.md:1 no "lint" script in any package.json: npm run lint',
+    '~/proj/CLAUDE.md:3 no "dev" script in any package.json: pnpm dev',
+    '~/proj/CLAUDE.md:6 no "start" script in any package.json: npm start',
   ]);
 });
 
@@ -102,4 +102,14 @@ test("a sentence repeated inside different bullets of one file is not a duplicat
   const { cwd, p } = setup();
   write(path.join(cwd, "CLAUDE.md"), "- Memory: `npm run test:memory` (Runs memory tests.\n  Excluded from preflight, run nightly.)\n- Perf: `npm run test:perf` (Runs CPU tests.\n  Excluded from preflight, run nightly.)");
   assert.deepEqual(details(rulecheck(p), "Duplicates"), []);
+});
+
+test("scripts and dependencies in workspace packages count", () => {
+  const { cwd, p } = setup();
+  execFileSync("git", ["init", "-q"], { cwd });
+  write(path.join(cwd, "package.json"), { scripts: { build: "x" }, devDependencies: { tsx: "1" } });
+  write(path.join(cwd, "packages", "core", "package.json"), { scripts: { "test:node": "x" } });
+  execFileSync("git", ["add", "-A"], { cwd });
+  write(path.join(cwd, "CLAUDE.md"), "`pnpm test:node`\n`pnpm tsx script.ts`\n`pnpm build:watch`");
+  assert.deepEqual(details(rulecheck(p), "Scripts"), ['~/proj/CLAUDE.md:3 no "build:watch" script in any package.json: pnpm build:watch']);
 });

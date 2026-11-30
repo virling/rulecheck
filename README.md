@@ -42,7 +42,7 @@ Duplicates
 6 ok, 0 warn, 0 fail
 ```
 
-A stale path shows as `warn  <file>:<line>: not found: <path>`, a missing script as `warn  <file>:<line>: no "<name>" script in package.json`, and a missing `@import` as a `fail`.
+A stale path shows as `warn  <file>:<line>: not found: <path>`, a missing script as `warn  <file>:<line>: no "<name>" script in any package.json`, and a missing `@import` as a `fail`.
 
 Exit code is 1 when any check fails. Warnings do not fail.
 
@@ -57,7 +57,7 @@ Exit code is 1 when any check fails. Warnings do not fail.
 - **Files.** Each file found, with its size. A missing import fails.
 - **Size.** Total characters across all files, with an estimated token count (characters / 4). A single file over 40,000 characters or a total over 80,000 warns.
 - **Paths.** Inline code spans that look like file paths (contain a `/` or end in a common source or config extension, no spaces, no URLs, globs, `<placeholders>` or `$VARIABLES`) must exist. Relative paths are checked in project files only, against the project root. A relative path also counts as found when a file in the project ends with it, so `schema.ts` or `web/schema.ts` matches `packages/web/schema.ts`. Paths that git ignores (build output, `node_modules`, `.env`) are skipped when missing, and so are paths without an extension whose first folder does not exist, since those are usually repo names, branches or model IDs. `~` and absolute paths are checked as given; an absolute path whose first folder does not exist is taken as a URL route or slash command and skipped.
-- **Scripts.** `npm run <name>`, `pnpm <name>`, `yarn <name>` and `bun run <name>` in code spans and code blocks of project files must name a script in `package.json` at the project root. Package manager commands like `install`, `add`, `ci`, `test` and `publish` are skipped. `npm start` warns when there is no `start` script.
+- **Scripts.** `npm run <name>`, `pnpm <name>`, `yarn <name>` and `bun run <name>` in code spans and code blocks of project files must name a script or a dependency in `package.json` at the project root or any `package.json` git tracks below it, so workspace packages in a monorepo count. Package manager commands like `install`, `add`, `ci`, `test` and `publish` are skipped. `npm start` warns when there is no `start` script.
 - **Duplicates.** The same bullet or sentence (lowercased, whitespace collapsed, list markers removed, at least 25 characters) in two files, or twice in one file, is reported with both locations. A file that is an exact copy of another is reported once.
 
 rulecheck does not look for rules that contradict each other. That needs a model reading the rules, and this version does not use one.

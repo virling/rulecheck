@@ -12,8 +12,9 @@ const PM_BUILTINS = new Set(["add", "audit", "bin", "cache", "ci", "config", "cr
 export function pathTarget(span, scope, p) {
   const s = span.replace(/#.*$/, "").replace(/(:\d+)+$/, "");
   if (!PATH_CHARS.test(s) || s.includes("...") || /^[@-]/.test(s) || /^\.\w+$/.test(s) || !(s.includes("/") || EXT.test(s))) return null;
+  if (/^(kebab|camel|pascal|snake)[-_]?case\b/i.test(path.basename(s))) return null;
   if (s.startsWith("~")) return expandHome(s, p.home);
-  if (path.isAbsolute(s)) return fs.existsSync(path.join("/", s.split("/")[1])) ? s : null;
+  if (path.isAbsolute(s)) return [p.home, p.root].some((d) => s.startsWith(`${d}/`)) ? s : null;
   return scope === "project" ? s : null;
 }
 
@@ -95,14 +96,18 @@ export function rulecheck(p) {
   const pkgFile = path.join(p.root, "package.json");
   if (!fs.existsSync(pkgFile)) add("Scripts", "info", "no package.json at the project root, not checked");
   else {
-    const scripts = JSON.parse(fs.readFileSync(pkgFile, "utf8")).scripts || {};
+    const manifests = [...new Set(["package.json", ...projectFiles(p.root).filter((f) => f.endsWith("/package.json"))])];
+    const known = new Set();
+    for (const m of manifests.map((f) => JSON.parse(fs.readFileSync(path.join(p.root, f), "utf8")))) {
+      for (const k of ["scripts", "dependencies", "devDependencies"]) Object.keys(m[k] || {}).forEach((n) => known.add(n));
+    }
     let refs = 0;
     for (const f of scanned.filter((f) => f.scope === "project")) {
       for (const l of f.lines) {
         for (const ref of (l.fenced ? [l.text] : l.spans).flatMap(scriptRefs)) {
           refs++;
           const name = ref.split(/\s+/).at(-1);
-          if (!(name in scripts)) add("Scripts", "warn", `${f.file}:${l.line}`, `no "${name}" script in package.json: ${ref}`);
+          if (!known.has(name)) add("Scripts", "warn", `${f.file}:${l.line}`, `no "${name}" script in any package.json: ${ref}`);
         }
       }
     }
